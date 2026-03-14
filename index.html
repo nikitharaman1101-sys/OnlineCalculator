@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multivariate Derivative Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Animated background symbols */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 30px;
+            border: 1px solid #0f0;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #0f0;
+            width: 450px;
+            z-index: 1;
+        }
+
+        h2 { text-align: center; text-transform: uppercase; }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #111;
+            border: 1px solid #0f0;
+            color: #0f0;
+            box-sizing: border-box;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        #results {
+            margin-top: 20px;
+            padding: 10px;
+            border-top: 1px dashed #0f0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .deriv-line { margin-bottom: 10px; }
+        .label { color: #888; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="container">
+        <h2>Derivative Engine</h2>
+        
+        <label>Function f(x, y, z):</label>
+        <input type="text" id="functionInput" placeholder="e.g., sin(x) * cos(y) + z^3" value="sin(x) + y^2 + tan(z)">
+        
+        <label>Differentiate with respect to:</label>
+        <select id="variableSelect">
+            <option value="x">Variable x</option>
+            <option value="y">Variable y</option>
+            <option value="z">Variable z</option>
+        </select>
+
+        <button onclick="calculateDerivatives()">COMPUTE DERIVATIVES</button>
+
+        <div id="results">
+            <div class="deriv-line"><strong>1st:</strong> <span id="deriv1">-</span></div>
+            <div class="deriv-line"><strong>2nd:</strong> <span id="deriv2">-</span></div>
+            <div class="deriv-line"><strong>3rd:</strong> <span id="deriv3">-</span></div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix-like background animation
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const symbols = ['Σ', '∫', '∂', 'Δ', 'π', '∞', 'sin', 'cos', 'tan', '√'];
+        const particles = [];
+
+        for(let i = 0; i < 50; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                text: symbols[Math.floor(Math.random() * symbols.length)],
+                speed: 0.5 + Math.random() * 2
+            });
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#030';
+            ctx.font = '15px monospace';
+            
+            particles.forEach(p => {
+                ctx.fillText(p.text, p.x, p.y);
+                p.y += p.speed;
+                if(p.y > canvas.height) p.y = -20;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Math Logic
+        function calculateDerivatives() {
+            const f = document.getElementById('functionInput').value;
+            const v = document.getElementById('variableSelect').value;
+
+            try {
+                // First Derivative
+                const d1 = math.derivative(f, v);
+                document.getElementById('deriv1').innerText = d1.toString();
+
+                // Second Derivative
+                const d2 = math.derivative(d1, v);
+                document.getElementById('deriv2').innerText = d2.toString();
+
+                // Third Derivative
+                const d3 = math.derivative(d2, v);
+                document.getElementById('deriv3').innerText = d3.toString();
+            } catch (err) {
+                alert("Invalid Function! Use math syntax like: sin(x), x^2, or x*y");
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
